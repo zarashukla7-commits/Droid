@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GLORI AI</string>
+    <string name="glori_accessibility_desc">Allows GLORI AI to tap, scroll, and control your phone on voice command.</string>
+</resources>
