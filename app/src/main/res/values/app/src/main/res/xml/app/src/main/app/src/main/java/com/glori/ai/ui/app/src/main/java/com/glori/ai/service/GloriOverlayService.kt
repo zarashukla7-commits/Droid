@@ -3,6 +3,7 @@ package com.glori.ai.service
 import android.app.*
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.graphics.*
 import android.os.Build
 import android.os.IBinder
@@ -12,6 +13,7 @@ import android.view.View
 import android.view.WindowManager
 import android.widget.Toast
 import com.glori.ai.MainActivity
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -60,7 +62,6 @@ class GloriOverlayService : Service() {
             }
         )
 
-        // Drag karke screen par kahin bhi move karne ka smooth logic
         var initialX = 0
         var initialY = 0
         var initialTouchX = 0f
@@ -85,8 +86,8 @@ class GloriOverlayService : Service() {
                 }
                 MotionEvent.ACTION_UP -> {
                     val elapsed = System.currentTimeMillis() - downTime
-                    val moved = Math.abs(event.rawX - initialTouchX) > 15 ||
-                            Math.abs(event.rawY - initialTouchY) > 15
+                    val moved = abs(event.rawX - initialTouchX) > 15 ||
+                            abs(event.rawY - initialTouchY) > 15
                     if (!moved) {
                         if (elapsed > 600) orbView.onLongPress() else orbView.onTap()
                     }
@@ -114,7 +115,15 @@ class GloriOverlayService : Service() {
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .build()
 
-        startForeground(1001, notification)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            startForeground(
+                1001,
+                notification,
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+            )
+        } else {
+            startForeground(1001, notification)
+        }
     }
 
     override fun onDestroy() {
@@ -140,7 +149,7 @@ class GloriOrbView(
 
     init {
         setBackgroundColor(Color.TRANSPARENT)
-        setLayerType(LAYER_TYPE_SOFTWARE, null) // Black box glitch fix
+        setLayerType(LAYER_TYPE_SOFTWARE, null)
     }
 
     override fun onDraw(canvas: Canvas) {
